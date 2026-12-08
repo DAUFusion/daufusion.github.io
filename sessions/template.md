@@ -1,8 +1,7 @@
 # Week N — Paper title
 
-Copy this file to `sessions/YYYY-MM-DD-short-title.md` and replace the prompts below.
+Save this file as `sessions/YYYY-MM-DD-note_name.md`. The list date comes from that name. This heading, when you replace it, is the list title.
 
-- Date:
 - Reading:
 - Link:
 - Presenter:

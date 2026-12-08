@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sessions — DAUFusion</title>
+  <title>Reading Group Notes — DAUFusion</title>
   <meta name="description" content="Weekly reading group notes from the DAUFusion research group.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <style>
@@ -174,11 +174,11 @@
   <header class="site">
     <nav>
       <a href="../index.html">Home</a>
-      <a href="./" aria-current="page">Sessions</a>
+      <a href="./" aria-current="page">Reading Group Notes</a>
     </nav>
   </header>
   <main>
-    <h1>Sessions</h1>
+    <h1>Reading Group Notes</h1>
     <p class="role">Weekly reading group notes.</p>
 
     <ul class="sessions" id="sessions"></ul>
@@ -333,17 +333,36 @@
       }
     });
 
+    function formatIsoDate(iso) {
+      const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return "";
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const month = months[Number(match[2]) - 1];
+      const day = Number(match[3]);
+      if (!month || day < 1 || day > 31) return "";
+      return `${day} ${month} ${match[1]}`;
+    }
+
+    function titleFromFile(file) {
+      const slug = file
+        .replace(/\.md$/, "")
+        .replace(/^\d{4}-\d{2}-\d{2}-/, "")
+        .replace(/[_-]+/g, " ")
+        .trim();
+      if (!slug) return file.replace(/\.md$/, "");
+      return slug.charAt(0).toUpperCase() + slug.slice(1);
+    }
+
     function readMeta(file, markdown) {
       const heading = markdown.match(/^# (.+)$/m);
-      const dateLine = markdown.match(/^- Date:\s*(.+)$/m);
-      const title = heading ? heading[1].trim() : file.replace(/\.md$/, "");
-      const date = dateLine ? dateLine[1].trim() : "";
-      let sort = (file.match(/^(\d{4}-\d{2}-\d{2})/) || [null, ""])[1];
-      if (date) {
-        const parsed = Date.parse(date);
-        if (!Number.isNaN(parsed)) sort = new Date(parsed).toISOString().slice(0, 10);
-      }
-      return { file, title, date, sort: sort || "0000-00-00" };
+      const fileDate = (file.match(/^(\d{4}-\d{2}-\d{2})/) || [null, ""])[1];
+      const title = (heading && heading[1].trim()) || titleFromFile(file);
+      return {
+        file,
+        title,
+        date: formatIsoDate(fileDate),
+        sort: fileDate || "0000-00-00",
+      };
     }
 
     async function noteFiles() {
@@ -354,7 +373,7 @@
         return response.json();
       }
 
-      const response = await fetch("https://api.github.com/repos/DAUFusion/daufusion.github.io/contents/sessions");
+      const response = await fetch("https://api.github.com/repos/DAUFusion/daufusion.github.io/contents/sessions", { cache: "no-store" });
       if (!response.ok) throw new Error("list");
       const entries = await response.json();
       return entries
