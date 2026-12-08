@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Note — DAUFusion</title>
+  <meta name="description" content="A reading group note from the DAUFusion research group.">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+</head>
+<body>
+  <header class="site">
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="index.html">Reading Group Notes</a>
+    </nav>
+  </header>
+  <main>
+    <a class="back" href="index.html">← All notes</a>
+    <p class="date" id="date" hidden></p>
+    <h1 id="title" hidden></h1>
+    <article id="note" class="note"></article>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script type="module">
+    import { readMeta, renderMarkdown, safeNoteFile, typeset } from "./notes.js";
+
+    const date = document.querySelector("#date");
+    const title = document.querySelector("#title");
+    const note = document.querySelector("#note");
+    const file = safeNoteFile(new URLSearchParams(location.search).get("file"));
+
+    if (!file) {
+      note.textContent = "This note could not be opened.";
+    } else {
+      note.textContent = "Loading…";
+      try {
+        const response = await fetch(file, { cache: "no-store" });
+        if (!response.ok) throw new Error("missing");
+        const markdown = await response.text();
+        const meta = readMeta(file, markdown);
+        date.textContent = meta.date;
+        date.hidden = !meta.date;
+        title.textContent = meta.title;
+        title.hidden = false;
+        document.title = `${meta.title} — DAUFusion`;
+        note.innerHTML = renderMarkdown(markdown, { skipTitle: true });
+        typeset(note);
+      } catch {
+        note.textContent = "This note could not be opened.";
+      }
+    }
+  </script>
+</body>
+</html>

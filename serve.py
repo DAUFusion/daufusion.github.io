@@ -3,6 +3,7 @@
 
 import json
 import mimetypes
+import socket
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -40,9 +41,17 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
 
+class Server(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
+
+
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Serving http://127.0.0.1:{PORT}/")
+    server = Server(("::", PORT), Handler)
+    print(f"Serving http://127.0.0.1:{PORT}/ and http://[::1]:{PORT}/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
